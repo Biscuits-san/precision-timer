@@ -2,119 +2,249 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Precision Timer</title>
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
     body { 
-      font-family: monospace; 
-      display:flex; 
-      flex-direction:column; 
-      align-items:center; 
-      margin-top:50px; 
-      background: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+    }
+    
+    .container {
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    
+    h1 {
+      margin: 0 0 30px 0;
+      font-size: 1.8em;
+      font-weight: 300;
     }
     
     #display {
-      font-size:3em; 
-      margin:20px; 
-      border:2px solid #333; 
-      padding:8px 18px; 
-      border-radius:8px;
-      cursor:pointer; 
-      user-select:none; 
-      min-width:260px; 
-      text-align:center;
-      background: white;
+      font-size: 3.5em; 
+      font-family: 'Courier New', monospace;
+      margin: 20px 0; 
+      border: 3px solid rgba(255,255,255,0.3); 
+      padding: 20px;
+      border-radius: 15px;
+      cursor: pointer; 
+      user-select: none; 
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
+      min-height: 100px;
     }
     
     .digit, .separator {
       display: inline-block;
-      min-width: 0.6em;
       text-align: center;
       position: relative;
     }
     
     .digit {
-      cursor: text;
-      border-radius: 4px;
-      transition: all 0.2s ease;
-      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      padding: 5px 8px;
+      min-width: 0.7em;
+      touch-action: manipulation;
     }
     
-    .digit:hover {
-      background: #e3f2fd;
+    .digit:hover, .digit:focus {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.1);
     }
     
     .digit.selected {
-      background: #2196f3;
+      background: #ff6b6b;
       color: white;
-      outline: 2px solid #1976d2;
+      outline: 3px solid #ff5252;
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(255,107,107,0.5);
     }
     
     .separator {
       cursor: default;
-      color: #666;
+      color: rgba(255,255,255,0.8);
+      margin: 0 2px;
     }
     
     .sign {
-      color: #c0392b;
-      margin-right: 4px;
+      color: #ff6b6b;
+      margin-right: 8px;
+      font-weight: bold;
     }
     
     .controls { 
-      margin-bottom:6px; 
+      margin: 30px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
     
     button { 
-      margin:5px; 
-      padding:8px 14px; 
-      font-size:1em; 
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      background: white;
+      padding: 15px 20px; 
+      font-size: 1.1em; 
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.2);
+      color: white;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-weight: 500;
+      touch-action: manipulation;
+      min-height: 60px;
     }
     
-    button:hover {
-      background: #f0f0f0;
+    button:hover, button:focus {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
     }
     
     button:active {
-      background: #e0e0e0;
+      transform: translateY(0);
+      background: rgba(255,255,255,0.4);
+    }
+    
+    .speed-controls {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .speed-controls button {
+      font-size: 0.9em;
+      padding: 12px 8px;
+      min-height: 50px;
     }
     
     #msg { 
-      color: #c0392b; 
-      min-height:18px; 
-      margin-top:8px; 
-      font-size:0.9em; 
+      color: rgba(255,255,255,0.9);
+      min-height: 20px; 
+      margin-top: 20px; 
+      font-size: 1em; 
       text-align: center;
-      max-width: 500px;
+      max-width: 100%;
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+    
+    .number-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .number-pad button {
+      aspect-ratio: 1;
+      font-size: 1.5em;
+      border-radius: 50%;
+      min-height: 60px;
+    }
+    
+    .edit-mode {
+      display: none;
+    }
+    
+    .edit-mode.active {
+      display: block;
+    }
+    
+    @media (max-width: 480px) {
+      #display {
+        font-size: 2.8em;
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.5em;
+      }
+      
+      button {
+        font-size: 1em;
+        padding: 12px 15px;
+        min-height: 55px;
+      }
+      
+      .speed-controls button {
+        font-size: 0.8em;
+        padding: 10px 6px;
+        min-height: 45px;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="display"></div>
+  <div class="container">
+    <h1>⏱️ Precision Timer</h1>
+    
+    <div id="display"></div>
 
-  <div class="controls">
-    <button onclick="setSpeed(1)">▶ Play (1x)</button>
-    <button onclick="setSpeed(2)">⏩ Fast (2x)</button>
-    <button onclick="setSpeed(4)">⏩ Faster (4x)</button>
-    <button onclick="setSpeed(-1)">⏪ Reverse (1x)</button>
-    <button onclick="setSpeed(-2)">⏪ Reverse Fast (2x)</button>
-    <button onclick="pause()">⏸ Pause</button>
-    <button onclick="reset()">🔄 Reset</button>
+    <div class="controls">
+      <div class="speed-controls">
+        <button onclick="setSpeed(1)">▶️ 1x</button>
+        <button onclick="setSpeed(2)">⏩ 2x</button>
+        <button onclick="setSpeed(4)">⏭️ 4x</button>
+      </div>
+      
+      <button onclick="setSpeed(-1)">⏪ Reverse</button>
+      <button onclick="pause()">⏸️ Pause</button>
+      <button onclick="reset()">🔄 Reset</button>
+      <button onclick="toggleEditMode()">✏️ Edit</button>
+    </div>
+
+    <div class="edit-mode" id="editMode">
+      <div class="number-pad">
+        <button onclick="inputDigit(1)">1</button>
+        <button onclick="inputDigit(2)">2</button>
+        <button onclick="inputDigit(3)">3</button>
+        <button onclick="inputDigit(4)">4</button>
+        <button onclick="inputDigit(5)">5</button>
+        <button onclick="inputDigit(6)">6</button>
+        <button onclick="inputDigit(7)">7</button>
+        <button onclick="inputDigit(8)">8</button>
+        <button onclick="inputDigit(9)">9</button>
+        <button onclick="moveDigit(-1)">⬅️</button>
+        <button onclick="inputDigit(0)">0</button>
+        <button onclick="moveDigit(1)">➡️</button>
+      </div>
+      <button onclick="toggleEditMode()" style="background: #ff6b6b; grid-column: 1 / -1;">Done Editing</button>
+    </div>
+
+    <div id="msg">Tap the timer display to start editing individual digits</div>
   </div>
-
-  <div id="msg">Click on individual digits to edit them. Use arrow keys to move between digits.</div>
 
 <script>
   const display = document.getElementById('display');
   const msg = document.getElementById('msg');
+  const editMode = document.getElementById('editMode');
 
   const MAX_HOURS = 999;
   const MAX_SECONDS = MAX_HOURS * 3600 + 59 * 60 + 59;
@@ -122,19 +252,17 @@
   let baseTime = 0;
   let lastUpdate = null;
   let speed = 0;
-  let selectedDigit = -1; // -1 = none, 0-5 for digit positions (HH:MM:SS)
+  let selectedDigit = -1;
+  let isEditMode = false;
 
-  // Create the display structure with individual digit elements
   function createDisplay() {
     display.innerHTML = '';
     
-    // Sign (for negative times)
     const signSpan = document.createElement('span');
     signSpan.className = 'sign';
     signSpan.id = 'sign';
     display.appendChild(signSpan);
     
-    // Hours
     for (let i = 0; i < 2; i++) {
       const digit = document.createElement('span');
       digit.className = 'digit';
@@ -143,13 +271,11 @@
       display.appendChild(digit);
     }
     
-    // Separator :
     const sep1 = document.createElement('span');
     sep1.className = 'separator';
     sep1.textContent = ':';
     display.appendChild(sep1);
     
-    // Minutes
     for (let i = 2; i < 4; i++) {
       const digit = document.createElement('span');
       digit.className = 'digit';
@@ -158,13 +284,11 @@
       display.appendChild(digit);
     }
     
-    // Separator :
     const sep2 = document.createElement('span');
     sep2.className = 'separator';
     sep2.textContent = ':';
     display.appendChild(sep2);
     
-    // Seconds
     for (let i = 4; i < 6; i++) {
       const digit = document.createElement('span');
       digit.className = 'digit';
@@ -173,26 +297,42 @@
       display.appendChild(digit);
     }
     
-    // Add click listeners to digits
     document.querySelectorAll('.digit').forEach(digit => {
       digit.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!isEditMode) {
+          toggleEditMode();
+        }
         selectDigit(parseInt(digit.dataset.position));
       });
     });
   }
 
   function selectDigit(position) {
-    // Remove previous selection
     document.querySelectorAll('.digit').forEach(d => d.classList.remove('selected'));
     
     if (position >= 0 && position <= 5) {
       selectedDigit = position;
       document.getElementById(`digit-${position}`).classList.add('selected');
-      msg.textContent = `Selected digit ${position + 1}. Type a number or use arrow keys to move.`;
+      const digitNames = ['hours (tens)', 'hours (ones)', 'minutes (tens)', 'minutes (ones)', 'seconds (tens)', 'seconds (ones)'];
+      msg.textContent = `Editing ${digitNames[position]}. Use number pad below.`;
     } else {
       selectedDigit = -1;
-      msg.textContent = 'Click on individual digits to edit them. Use arrow keys to move between digits.';
+      msg.textContent = 'Tap a digit to edit, or use controls to run timer.';
+    }
+  }
+
+  function toggleEditMode() {
+    isEditMode = !isEditMode;
+    editMode.classList.toggle('active', isEditMode);
+    
+    if (isEditMode) {
+      if (selectedDigit === -1) selectDigit(0);
+      msg.textContent = 'Edit mode: Tap digits and use number pad';
+    } else {
+      selectedDigit = -1;
+      document.querySelectorAll('.digit').forEach(d => d.classList.remove('selected'));
+      msg.textContent = 'Tap the timer display to start editing';
     }
   }
 
@@ -212,6 +352,21 @@
     }
   }
 
+  function inputDigit(newValue) {
+    if (selectedDigit === -1) return;
+    changeDigit(selectedDigit, newValue);
+  }
+
+  function moveDigit(direction) {
+    if (selectedDigit === -1) return;
+    
+    let newPosition = selectedDigit + direction;
+    if (newPosition < 0) newPosition = 5;
+    if (newPosition > 5) newPosition = 0;
+    
+    selectDigit(newPosition);
+  }
+
   function changeDigit(position, newValue) {
     if (newValue < 0 || newValue > 9) return;
     
@@ -224,30 +379,29 @@
     let timeStr = String(h).padStart(2, '0') + String(m).padStart(2, '0') + String(s).padStart(2, '0');
     let digits = timeStr.split('').map(d => parseInt(d));
     
-    // Update the specific digit
     digits[position] = newValue;
     
-    // Convert back to time components
     const newH = digits[0] * 10 + digits[1];
     const newM = digits[2] * 10 + digits[3];
     const newS = digits[4] * 10 + digits[5];
     
-    // Validate ranges
     if (newH > MAX_HOURS || newM >= 60 || newS >= 60) {
-      msg.textContent = `Invalid time! Hours ≤ ${MAX_HOURS}, Minutes/Seconds < 60`;
+      msg.textContent = `⚠️ Invalid time! Max hours: ${MAX_HOURS}, Max min/sec: 59`;
       return;
     }
     
     const newTime = (newH * 3600 + newM * 60 + newS) * sign;
     
     if (Math.abs(newTime) > MAX_SECONDS) {
-      msg.textContent = `Time exceeds maximum of ${MAX_HOURS}:59:59`;
+      msg.textContent = `⚠️ Time exceeds maximum of ${MAX_HOURS}:59:59`;
       return;
     }
     
     baseTime = newTime;
     lastUpdate = Date.now();
-    msg.textContent = `Updated digit ${position + 1}`;
+    
+    const digitNames = ['hours tens', 'hours ones', 'minutes tens', 'minutes ones', 'seconds tens', 'seconds ones'];
+    msg.textContent = `✓ Updated ${digitNames[position]} to ${newValue}`;
   }
 
   function update() {
@@ -268,15 +422,16 @@
   function setSpeed(factor) {
     speed = factor;
     lastUpdate = Date.now();
-    if (selectedDigit === -1) {
-      msg.textContent = `Playing at ${factor}x speed`;
+    if (!isEditMode) {
+      const direction = factor > 0 ? 'forward' : 'reverse';
+      msg.textContent = `▶️ Playing ${direction} at ${Math.abs(factor)}x speed`;
     }
   }
 
   function pause() { 
     speed = 0; 
-    if (selectedDigit === -1) {
-      msg.textContent = 'Paused';
+    if (!isEditMode) {
+      msg.textContent = '⏸️ Timer paused';
     }
   }
 
@@ -284,52 +439,50 @@
     baseTime = 0; 
     selectedDigit = -1;
     lastUpdate = Date.now();
+    isEditMode = false;
+    editMode.classList.remove('active');
     document.querySelectorAll('.digit').forEach(d => d.classList.remove('selected'));
-    msg.textContent = 'Reset to 00:00:00';
+    msg.textContent = '🔄 Reset to 00:00:00';
   }
 
-  // Keyboard event handling
+  // Keyboard support for desktop users
   document.addEventListener('keydown', (e) => {
-    if (selectedDigit === -1) return;
-    
-    e.preventDefault();
+    if (!isEditMode || selectedDigit === -1) return;
     
     if (e.key >= '0' && e.key <= '9') {
-      // Update the selected digit
-      changeDigit(selectedDigit, parseInt(e.key));
-    } else if (e.key === 'ArrowRight') {
-      // Move to next digit
-      selectDigit((selectedDigit + 1) % 6);
+      e.preventDefault();
+      inputDigit(parseInt(e.key));
+    } else if (e.key === 'ArrowRight' || e.key === 'Tab') {
+      e.preventDefault();
+      moveDigit(1);
     } else if (e.key === 'ArrowLeft') {
-      // Move to previous digit
-      selectDigit((selectedDigit - 1 + 6) % 6);
-    } else if (e.key === 'ArrowUp') {
-      // Increment digit
-      const currentValue = parseInt(document.getElementById(`digit-${selectedDigit}`).textContent);
-      changeDigit(selectedDigit, (currentValue + 1) % 10);
-    } else if (e.key === 'ArrowDown') {
-      // Decrement digit
-      const currentValue = parseInt(document.getElementById(`digit-${selectedDigit}`).textContent);
-      changeDigit(selectedDigit, (currentValue - 1 + 10) % 10);
+      e.preventDefault();
+      moveDigit(-1);
     } else if (e.key === 'Escape') {
-      // Deselect
-      selectDigit(-1);
-    } else if (e.key === 'Tab') {
-      // Move to next digit (with wrap)
-      selectDigit((selectedDigit + 1) % 6);
+      e.preventDefault();
+      toggleEditMode();
     }
   });
 
-  // Click outside to deselect
-  document.addEventListener('click', (e) => {
-    if (!display.contains(e.target)) {
-      selectDigit(-1);
+  // Prevent zoom on double tap
+  document.addEventListener('touchstart', function(e) {
+    if (e.touches.length > 1) {
+      e.preventDefault();
     }
   });
 
-  // Initialize
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function(e) {
+    const now = (new Date()).getTime();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, false);
+
   createDisplay();
   update();
 </script>
 </body>
 </html>
+
